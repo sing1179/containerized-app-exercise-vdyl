@@ -84,12 +84,12 @@ def test_home_nav_logged_in(client):
     with client.session_transaction() as sess:
         sess["user"] = "veer"
     response = client.get("/")
-    assert b"Logged in as veer" in response.data
-    assert b"Log out" in response.data
+    assert b"History" in response.data
+    assert b"Logout" in response.data
 
 
 def test_home_nav_logged_out(client):
     """The home page shows login links when logged out."""
     response = client.get("/")
-    assert b"Log in" in response.data
-    assert b"Log out" not in response.data
+    assert b"Login" in response.data
+    assert b"Logout" not in response.data

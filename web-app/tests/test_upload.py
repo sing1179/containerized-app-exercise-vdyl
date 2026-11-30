@@ -133,3 +133,23 @@ def test_result_without_saved_tips(client, db):
     page = client.get(f"/result/{add_done_scan(db)}").text
     assert "Lived-in" in page
     assert "Cleanup tips" not in page
+
+
+def test_failed_result_shows_error_without_reloading(client, db):
+    """A failed scan shows its error and stops reloading."""
+    scan = {"status": "error", "image": b"photo", "error": "Try another photo."}
+    scan_id = db.scans.insert_one(scan).inserted_id
+    page = client.get(f"/result/{scan_id}").text
+    assert "Try another photo." in page
+    assert "still being processed" not in page
+    assert "window.location.reload" not in page
+
+
+@pytest.mark.parametrize("status", ["pending", "processing"])
+def test_unfinished_result_keeps_reloading(client, db, status):
+    """Pending and processing scans keep reloading until they finish."""
+    scan = {"status": status, "image": b"photo"}
+    scan_id = db.scans.insert_one(scan).inserted_id
+    page = client.get(f"/result/{scan_id}").text
+    assert "still being processed" in page
+    assert "window.location.reload" in page

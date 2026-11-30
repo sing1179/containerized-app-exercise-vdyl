@@ -28,7 +28,10 @@
             <p>Clearing just one type of object won't lower your score.</p>
         {% endif %}
     {% endif %}
-{% else %}    <p>Your scan is still being processed. Please wait.</p>
+{% elif result.status == "error" %}
+    <p>{{ result.error }}</p>
+{% else %}
+    <p>Your scan is still being processed. Please wait.</p>
     <img src="{{ result.image }}" alt="Uploaded image" />
     <script>
         setTimeout(function() {

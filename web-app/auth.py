@@ -33,3 +33,8 @@ def register_auth(app, db):
             session["user"] = username
             return redirect(url_for("home"))
         return render_template("login.html")
+
+    @app.route("/logout", methods=["GET"])
+    def logout():
+        session.clear()
+        return redirect(url_for("home"))

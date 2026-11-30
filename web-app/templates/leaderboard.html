@@ -1,11 +1,8 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Leaderboard - Rate My Desk</title>
-  </head>
-  <body>
-    <h1>Leaderboard</h1>
+{% extends "base.html" %}
+
+{% block content %}
+
+  <h1>Leaderboard</h1>
     {% if cleanest %}
       <h2>Cleanest desks</h2>
       <ol>
@@ -22,6 +19,5 @@
     {% else %}
       <p>No desks rated yet.</p>
     {% endif %}
-    <p><a href="{{ url_for('home') }}">Back home</a></p>
-  </body>
-</html>
+
+{% endblock %}

@@ -1,10 +1,6 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Rate My Desk</title>
-  </head>
-  <body>
+{% extends "base.html" %}
+
+{% block content %}
     <h1>Rate My Desk</h1>
     {% if scans %}
       <ul>
@@ -15,5 +11,5 @@
     {% else %}
       <p>No desks rated yet.</p>
     {% endif %}
-  </body>
-</html>
+
+{% endblock %}

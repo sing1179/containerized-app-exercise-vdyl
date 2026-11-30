@@ -14,6 +14,7 @@
     <button id="start-button">Capture photo</button>
     <input class="file-uploader" type="file" name="file" onchange="upload()" accept="image/*" />
     <button id="submit-button" onclick="submit()">Submit photo</button>
+    <p id="tba">Photo to be analyzed:</p>
   </div>
   <canvas id="canvas"></canvas>
   <div class="output">
@@ -33,6 +34,7 @@
     const startButton = document.getElementById("start-button");
     const allowButton = document.getElementById("permissions-button");
     const submitButton = document.getElementById("submit-button");
+    const tba = document.getElementById("tba");
     allowButton.addEventListener("click", () => {
       navigator.mediaDevices
         .getUserMedia({ video: true, audio: false })
@@ -75,7 +77,8 @@
         canvas.width = width;
         canvas.height = height;
         context.drawImage(video, 0, 0, width, height);
-
+        tba.style.display = "block";
+        canvas.style.display = "block";
         const data = canvas.toDataURL("image/png");
         photo.setAttribute("src", data);
       } else {
@@ -103,6 +106,8 @@
         imageBitmap.onload = () => {
           context.drawImage(imageBitmap, 0, 0, canvas.width, canvas.height);
         };
+        tba.style.display = "block";
+        canvas.style.display = "block";
       }
     }
     function submit() {
@@ -125,6 +130,25 @@
         });
     }
   </script>
+  <style>
+    #photo {
+      display:none;
+    }
+
+    .camera {
+      display: flex;
+      flex-direction: column;
+      gap:3px;
+    }
+
+    #tba {
+      display:none;
+    }
+
+    #canvas {
+      display:none;
+    }
+  </style>
 </body>
 
 </html>

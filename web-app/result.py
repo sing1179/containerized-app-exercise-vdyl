@@ -27,6 +27,7 @@ def register_result(app, db):
                 "status": scan["status"],
                 "processed_at": scan["processed_at"],
                 "breakdown": scan.get("breakdown"),
+                "tips": scan.get("tips"),
                 "image": image,
                 "done": True,
             }

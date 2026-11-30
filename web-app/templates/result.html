@@ -15,8 +15,20 @@
             {% endfor %}
             <li>Clutter: {{ result.breakdown.clutter | round(1) }} points</li>
         </ul>
-    {% endif %}{% else %}
-    <p>Your scan is still being processed. Please wait.</p>
+    {% endif %}
+    {% if result.tips is not none %}
+        <h2>Cleanup tips</h2>
+        {% if result.tips %}
+            <ul>
+                {% for name, drop in result.tips %}
+                    <li>{{ name }}: clear all to lower your score by {{ drop }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Clearing just one type of object won't lower your score.</p>
+        {% endif %}
+    {% endif %}
+{% else %}    <p>Your scan is still being processed. Please wait.</p>
     <img src="{{ result.image }}" alt="Uploaded image" />
     <script>
         setTimeout(function() {

@@ -110,3 +110,26 @@ def test_result_without_breakdown(client, db):
     page = client.get(f"/result/{add_done_scan(db)}").text
     assert "Lived-in" in page
     assert "Score breakdown" not in page
+
+
+def test_result_shows_tips_in_order(client, db):
+    """The result page keeps the saved order of the cleanup tips."""
+    scan_id = add_done_scan(db, tips=[["cup", 10], ["book", 2]])
+    page = client.get(f"/result/{scan_id}").text
+    cup_tip = page.index("cup: clear all to lower your score by 10")
+    book_tip = page.index("book: clear all to lower your score by 2")
+    assert cup_tip < book_tip
+
+
+def test_result_explains_when_there_are_no_tips(client, db):
+    """The result page explains why there are no tips."""
+    scan_id = add_done_scan(db, tips=[])
+    page = client.get(f"/result/{scan_id}").text
+    assert "Clearing just one type of object won't lower your score." in page
+
+
+def test_result_without_saved_tips(client, db):
+    """Older scans without saved tips don't show the tips section."""
+    page = client.get(f"/result/{add_done_scan(db)}").text
+    assert "Lived-in" in page
+    assert "Cleanup tips" not in page

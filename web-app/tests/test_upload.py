@@ -1,0 +1,91 @@
+"""Tests for the capture, upload and result pages."""
+
+import base64
+from datetime import datetime
+
+from bson.objectid import ObjectId
+import mongomock
+import pytest
+
+from app import create_app
+
+
+@pytest.fixture(name="db")
+def fixture_db():
+    """Provide an in-memory MongoDB database."""
+    return mongomock.MongoClient()["upload_test"]
+
+
+@pytest.fixture(name="app")
+def fixture_app(db):
+    """Provide the Flask app backed by the in-memory database."""
+    return create_app(db)
+
+
+def log_in(client):
+    """Log the test client in as veer."""
+    with client.session_transaction() as sess:
+        sess["user"] = "veer"
+
+
+def photo():
+    """Return a fake photo the way the capture page sends it."""
+    return "data:image/png;base64," + base64.b64encode(b"photo").decode()
+
+
+def test_upload_requires_login(client, db):
+    """Logged-out uploads are refused."""
+    assert client.post("/upload", json={"file": photo()}).status_code == 401
+    assert db.scans.count_documents({}) == 0
+
+
+def test_upload_saves_scan_for_user(client, db):
+    """An upload is saved as a pending scan with the user and date."""
+    log_in(client)
+    response = client.post("/upload", json={"file": photo()})
+    scan = db.scans.find_one({"_id": ObjectId(response.get_json()["uploadId"])})
+    assert scan["user"] == "veer"
+    assert scan["status"] == "pending"
+    assert scan["image"] == b"photo"
+    assert scan["created_at"] is not None
+
+
+def test_upload_without_file(client):
+    """An upload with no file is refused."""
+    log_in(client)
+    assert client.post("/upload", json={}).status_code == 400
+
+
+def test_uploaded_image(client, db):
+    """A saved photo is served back."""
+    scan_id = db.scans.insert_one({"image": b"photo"}).inserted_id
+    assert client.get(f"/images/{scan_id}").data == b"photo"
+    assert client.get("/images/" + "0" * 24).status_code == 404
+
+
+def test_capture_requires_login(client):
+    """Logged-out visitors are sent to login."""
+    assert client.get("/capture").headers["Location"].endswith("/login")
+    log_in(client)
+    assert client.get("/capture").status_code == 200
+
+
+def test_result_pages(client, db):
+    """Result pages load for pending and done scans."""
+    pending = db.scans.insert_one({"status": "pending", "image": b"photo"})
+    done = db.scans.insert_one(
+        {
+            "status": "done",
+            "image": b"photo",
+            "negative_space": 0.4,
+            "objects": {"cup": 2},
+            "score": 42,
+            "tier": "Lived-in",
+            "total_objects": 2,
+            "processed_at": datetime(2026, 11, 30),
+        }
+    )
+    assert client.get(f"/result/{pending.inserted_id}").status_code == 200
+    assert b"Lived-in" in client.get(f"/result/{done.inserted_id}").data
+    assert client.get("/result/abc").status_code == 400
+    assert client.get("/result/" + "0" * 24).status_code == 404

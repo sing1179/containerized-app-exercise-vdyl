@@ -7,7 +7,6 @@ import mongomock
 import pytest
 from pymongo.errors import PyMongoError
 
-
 import worker
 from detector import analyze_desk
 from scoring import compute_score, get_tier
@@ -166,6 +165,23 @@ def test_run_processes_queue_then_waits(db):
 
     assert db.scans.count_documents({"status": "done"}) == 2
     sleep.assert_called_once_with(worker.POLL_INTERVAL)
+
+
+def test_run_continues_after_detection_error(db):
+    """A detection error fails one scan, but the next one is still processed"""
+    failed = add_scan(db, 20)
+    finished = add_scan(db, 21)
+    result = {"objects": {"cup": 1}, "negative_space": 0.8}
+    analyze = MagicMock(side_effect=[RuntimeError("detection failed"), result])
+    loops = iter([True, True, False])
+
+    worker.run(db, analyze, MagicMock(), lambda: next(loops))
+
+    failed_scan = db.scans.find_one({"_id": failed})
+    assert failed_scan["status"] == "error"
+    assert failed_scan["error"] == worker.ERROR_MESSAGE
+    assert "processed_at" in failed_scan
+    assert db.scans.find_one({"_id": finished})["status"] == "done"
 
 
 def test_run_retries_after_startup_database_error(db):

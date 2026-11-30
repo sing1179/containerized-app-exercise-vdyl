@@ -38,12 +38,22 @@ TIER_THRESHOLDS = [
 ]
 
 
+def get_object_points(counts):
+    """Return the points for each listed object, before the cap and clutter."""
+    return {
+        name: OBJECT_WEIGHTS[name] * count
+        for name, count in counts.items()
+        if name in OBJECT_WEIGHTS
+    }
+
+
 def compute_score(counts, negative_space=None):
     """Return a messiness score from 0 to 100, where higher is messier.
 
     Unlisted objects add 0. Without negative_space, only objects affect the score.
     """
-    total = sum(OBJECT_WEIGHTS.get(name, 0) * count for name, count in counts.items())
+    total = sum(get_object_points(counts).values())
+
     object_points = min(total, MAX_SCORE)
     if negative_space is None:
         return object_points

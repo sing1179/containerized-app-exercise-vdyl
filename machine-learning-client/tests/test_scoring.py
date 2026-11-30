@@ -13,6 +13,17 @@ def fixture_weights(monkeypatch):
     monkeypatch.setattr(scoring, "OBJECT_WEIGHTS", TEST_WEIGHTS)
 
 
+def test_object_points_multiply_count_by_weight():
+    """Each object's points are its count multiplied by its weight."""
+    points = scoring.get_object_points({"cup": 2, "book": 3})
+    assert points == {"cup": 20, "book": 15}
+
+
+def test_object_points_leave_out_unlisted_objects():
+    """Objects without a weight are left out of the points."""
+    assert scoring.get_object_points({"cup": 1, "laptop": 4}) == {"cup": 10}
+
+
 def test_score_adds_count_times_weight():
     """Each object's count is multiplied by its weight and added up."""
     assert scoring.compute_score({"cup": 2, "book": 3}) == 35

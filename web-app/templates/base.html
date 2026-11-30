@@ -24,14 +24,4 @@
             {% block scripts %}{% endblock %}
         </main>
     </body>
-    <script>
-        document.getElementById("capture-link").addEventListener("click", function(event) {
-            event.preventDefault();
-            showDropdown();
-        });
-
-        function showDropdown() {
-            document.getElementsByClassName("dropdown-content")[0].style.display = "block";
-        }
-    </script>
 </html>

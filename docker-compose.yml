@@ -17,7 +17,9 @@ services:
     depends_on:
       - mongodb
     develop:
-      action: rebuild
+      watch:
+        - action: rebuild
+          path: ./src
   machine-learning-client:
     build: ./machine-learning-client
     environment:

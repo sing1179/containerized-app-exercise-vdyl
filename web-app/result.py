@@ -26,9 +26,16 @@ def register_result(app, db):
                 "total_objects": scan["total_objects"],
                 "status": scan["status"],
                 "processed_at": scan["processed_at"],
+                "breakdown": scan.get("breakdown"),
+                "tips": scan.get("tips"),
                 "image": image,
                 "done": True,
             }
         else:
-            results = {"status": scan["status"], "image": image, "done": False}
+            results = {
+                "status": scan["status"],
+                "error": scan.get("error"),
+                "image": image,
+                "done": False,
+            }
         return render_template("result.html", result=results)

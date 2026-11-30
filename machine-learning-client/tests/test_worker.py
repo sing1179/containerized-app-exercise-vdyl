@@ -5,6 +5,8 @@ from unittest.mock import MagicMock, patch
 
 import mongomock
 import pytest
+from pymongo.errors import PyMongoError
+
 
 import worker
 from detector import analyze_desk
@@ -149,6 +151,38 @@ def test_run_processes_queue_then_waits(db):
     worker.run(db, fake_analyze({"cup": 1}, 0.8), sleep, lambda: next(loops))
 
     assert db.scans.count_documents({"status": "done"}) == 2
+    sleep.assert_called_once_with(worker.POLL_INTERVAL)
+
+
+def test_run_retries_after_startup_database_error(db):
+    """A database error at startup doesn't stop the worker"""
+    scan_id = add_scan(db, 20)
+    sleep = MagicMock()
+    loops = iter([True, True, False])
+
+    with patch.object(
+        worker, "requeue_stuck_scans", side_effect=[PyMongoError("down"), 0]
+    ) as requeue:
+        worker.run(db, fake_analyze({"cup": 1}, 0.8), sleep, lambda: next(loops))
+
+    assert requeue.call_count == 2
+    assert db.scans.find_one({"_id": scan_id})["status"] == "done"
+    sleep.assert_called_once_with(worker.POLL_INTERVAL)
+
+
+def test_run_retries_scan_after_database_error(db):
+    """A scan interrupted by a database error is requeued and tried again"""
+    scan_id = add_scan(db, 20)
+    sleep = MagicMock()
+    loops = iter([True, True, False])
+
+    with patch.object(
+        worker, "process_scan", side_effect=[PyMongoError("down"), {"status": "done"}]
+    ) as process:
+        worker.run(db, sleep=sleep, keep_running=lambda: next(loops))
+
+    tried = [call.args[1]["_id"] for call in process.call_args_list]
+    assert tried == [scan_id, scan_id]
     sleep.assert_called_once_with(worker.POLL_INTERVAL)
 
 

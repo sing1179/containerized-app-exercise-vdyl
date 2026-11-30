@@ -6,6 +6,7 @@ import time
 from datetime import datetime, timezone
 
 from pymongo import MongoClient, ReturnDocument
+from pymongo.errors import PyMongoError
 
 from detector import analyze_desk, get_model
 from scoring import compute_score, get_tier
@@ -76,10 +77,21 @@ def run_once(db, analyze=analyze_desk):
 
 
 def run(db, analyze=analyze_desk, sleep=time.sleep, keep_running=lambda: True):
-    """Keep processing scans, waiting a little whenever the queue is empty"""
-    requeue_stuck_scans(db)
+    """Keep processing scans, waiting when the queue is empty or the database fails.
+
+    Stuck scans are requeued at startup and after a database error.
+    """
+    needs_requeue = True
     while keep_running():
-        if not run_once(db, analyze):
+        try:
+            if needs_requeue:
+                requeue_stuck_scans(db)
+                needs_requeue = False
+            if not run_once(db, analyze):
+                sleep(POLL_INTERVAL)
+        except PyMongoError as error:
+            logger.warning("Database error, trying again: %r", error)
+            needs_requeue = True
             sleep(POLL_INTERVAL)
 
 

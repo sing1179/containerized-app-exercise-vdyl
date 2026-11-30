@@ -53,13 +53,25 @@ def compute_score(counts, negative_space=None):
     Unlisted objects add 0. Without negative_space, only objects affect the score.
     """
     total = sum(get_object_points(counts).values())
-
     object_points = min(total, MAX_SCORE)
     if negative_space is None:
         return object_points
 
     clutter = (1 - negative_space) * MAX_SCORE
     return round(OBJECT_SHARE * object_points + CLUTTER_SHARE * clutter)
+
+
+def get_score_breakdown(counts, negative_space=None):
+    """Return how many points each object adds to the score, before rounding.
+
+    Points are scaled down evenly if their total goes over the cap.
+    """
+    points = get_object_points(counts)
+    scale = MAX_SCORE / max(sum(points.values()), MAX_SCORE)
+    if negative_space is not None:
+        scale *= OBJECT_SHARE
+
+    return {"objects": {name: value * scale for name, value in points.items()}}
 
 
 def get_tier(score):

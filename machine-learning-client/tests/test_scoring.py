@@ -76,6 +76,37 @@ def test_score_reaches_both_limits():
     assert scoring.compute_score({"cup": 10}, negative_space=0.0) == 100
 
 
+def test_breakdown_uses_object_share():
+    """With negative space, each object adds 60% of its points."""
+    breakdown = scoring.get_score_breakdown({"cup": 2, "book": 2}, negative_space=0.5)
+    assert breakdown["objects"] == pytest.approx({"cup": 12, "book": 6})
+
+
+def test_breakdown_without_negative_space_uses_full_points():
+    """Without negative space, listed objects add all of their points."""
+    breakdown = scoring.get_score_breakdown({"cup": 2, "laptop": 1})
+    assert breakdown["objects"] == pytest.approx({"cup": 20})
+
+
+@pytest.mark.parametrize(
+    "negative_space, expected",
+    [
+        (None, {"cup": 75, "book": 25}),
+        (1.0, {"cup": 45, "book": 15}),
+    ],
+)
+def test_breakdown_scales_points_over_the_cap(negative_space, expected):
+    """Object points over the cap are scaled down evenly."""
+    breakdown = scoring.get_score_breakdown({"cup": 15, "book": 10}, negative_space)
+    assert breakdown["objects"] == pytest.approx(expected)
+
+
+def test_breakdown_with_no_objects_is_empty():
+    """No objects means there are no object points to show."""
+    breakdown = scoring.get_score_breakdown({}, negative_space=0.5)
+    assert breakdown["objects"] == {}
+
+
 @pytest.mark.parametrize(
     "score, tier",
     [

@@ -10,10 +10,10 @@ from pymongo.errors import PyMongoError
 
 from detector import analyze_desk, get_model
 from scoring import compute_score, get_score_breakdown, get_tier
+from tips import get_cleanup_tips
 
 POLL_INTERVAL = float(os.getenv("POLL_INTERVAL", "2"))
 ERROR_MESSAGE = "We couldn't read this photo. Try uploading it again."
-
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +59,7 @@ def process_scan(db, scan, analyze=analyze_desk):
             "breakdown": get_score_breakdown(
                 result["objects"], result["negative_space"]
             ),
+            "tips": get_cleanup_tips(result["objects"], result["negative_space"]),
         }
     # a bad photo should fail that one scan, not stop the worker
     except Exception as error:  # pylint: disable=broad-exception-caught

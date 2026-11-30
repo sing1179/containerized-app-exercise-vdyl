@@ -10,6 +10,7 @@ from pymongo.errors import PyMongoError
 import worker
 from detector import analyze_desk
 from scoring import compute_score, get_score_breakdown, get_tier
+from tips import get_cleanup_tips
 
 
 @pytest.fixture(name="db")
@@ -91,6 +92,17 @@ def test_process_scan_saves_score_breakdown(db):
     saved = db.scans.find_one({"_id": scan_id})
     expected = get_score_breakdown({"cup": 2, "book": 1}, 0.5)
     assert saved["breakdown"] == expected
+
+
+def test_process_scan_saves_cleanup_tips(db):
+    """A successful scan gets its cleanup tips saved in order"""
+    scan_id = add_scan(db, 20)
+    analyze = fake_analyze({"book": 1, "cup": 2}, 0.5)
+    worker.process_scan(db, db.scans.find_one({"_id": scan_id}), analyze)
+
+    saved = db.scans.find_one({"_id": scan_id})
+    expected = get_cleanup_tips({"book": 1, "cup": 2}, 0.5)
+    assert [tuple(tip) for tip in saved["tips"]] == expected
 
 
 def test_empty_desk_is_done_not_an_error(db):

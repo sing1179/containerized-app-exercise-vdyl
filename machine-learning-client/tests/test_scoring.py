@@ -108,6 +108,32 @@ def test_breakdown_with_no_objects_is_empty():
 
 
 @pytest.mark.parametrize(
+    "negative_space, expected",
+    [(None, 0), (1.0, 0), (0.75, 10), (0.0, 40)],
+)
+def test_breakdown_includes_clutter(negative_space, expected):
+    """Clutter adds up to 40 points, or 0 without negative space."""
+    breakdown = scoring.get_score_breakdown({}, negative_space)
+    assert breakdown["clutter"] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "counts, negative_space",
+    [
+        ({"cup": 2, "book": 1}, None),
+        ({"cup": 2}, 0.72),
+        ({"cup": 15, "book": 10}, 0.25),
+        ({"laptop": 1}, 0.75),
+    ],
+)
+def test_breakdown_adds_up_to_score(counts, negative_space):
+    """The object and clutter points add up to the score after rounding."""
+    breakdown = scoring.get_score_breakdown(counts, negative_space)
+    total = sum(breakdown["objects"].values()) + breakdown["clutter"]
+    assert round(total) == scoring.compute_score(counts, negative_space)
+
+
+@pytest.mark.parametrize(
     "score, tier",
     [
         (0, "Monk"),

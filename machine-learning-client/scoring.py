@@ -62,16 +62,21 @@ def compute_score(counts, negative_space=None):
 
 
 def get_score_breakdown(counts, negative_space=None):
-    """Return how many points each object adds to the score, before rounding.
+    """Return the points objects and clutter add to the score, before rounding.
 
-    Points are scaled down evenly if their total goes over the cap.
+    Object points are scaled down evenly if their total goes over the cap.
     """
     points = get_object_points(counts)
     scale = MAX_SCORE / max(sum(points.values()), MAX_SCORE)
+    clutter = 0
     if negative_space is not None:
         scale *= OBJECT_SHARE
+        clutter = CLUTTER_SHARE * (1 - negative_space) * MAX_SCORE
 
-    return {"objects": {name: value * scale for name, value in points.items()}}
+    return {
+        "objects": {name: value * scale for name, value in points.items()},
+        "clutter": clutter,
+    }
 
 
 def get_tier(score):

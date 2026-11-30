@@ -7,7 +7,15 @@
     <img src="{{ result.image }}" alt="Uploaded image" />
     <p>Score: {{ result.score }}</p>
     <p>Tier: {{ result.tier }}</p>
-{% else %}
+    {% if result.breakdown %}
+        <h2>Score breakdown</h2>
+        <ul>
+            {% for name, points in result.breakdown.objects.items() %}
+                <li>{{ name }}: {{ points | round(1) }} points</li>
+            {% endfor %}
+            <li>Clutter: {{ result.breakdown.clutter | round(1) }} points</li>
+        </ul>
+    {% endif %}{% else %}
     <p>Your scan is still being processed. Please wait.</p>
     <img src="{{ result.image }}" alt="Uploaded image" />
     <script>

@@ -70,22 +70,43 @@ def test_capture_requires_login(client):
     assert client.get("/capture").status_code == 200
 
 
+def add_done_scan(db, **fields):
+    """Insert a finished scan with any extra fields and return its id."""
+    scan = {
+        "status": "done",
+        "image": b"photo",
+        "negative_space": 0.4,
+        "objects": {"cup": 2},
+        "score": 42,
+        "tier": "Lived-in",
+        "total_objects": 2,
+        "processed_at": datetime(2026, 11, 30),
+        **fields,
+    }
+    return db.scans.insert_one(scan).inserted_id
+
+
 def test_result_pages(client, db):
     """Result pages load for pending and done scans."""
     pending = db.scans.insert_one({"status": "pending", "image": b"photo"})
-    done = db.scans.insert_one(
-        {
-            "status": "done",
-            "image": b"photo",
-            "negative_space": 0.4,
-            "objects": {"cup": 2},
-            "score": 42,
-            "tier": "Lived-in",
-            "total_objects": 2,
-            "processed_at": datetime(2026, 11, 30),
-        }
-    )
+    done = add_done_scan(db)
     assert client.get(f"/result/{pending.inserted_id}").status_code == 200
-    assert b"Lived-in" in client.get(f"/result/{done.inserted_id}").data
+    assert b"Lived-in" in client.get(f"/result/{done}").data
     assert client.get("/result/abc").status_code == 400
     assert client.get("/result/" + "0" * 24).status_code == 404
+
+
+def test_result_shows_breakdown(client, db):
+    """The result page shows rounded points for objects and clutter."""
+    breakdown = {"objects": {"cup": 9.6}, "clutter": 24.04}
+    scan_id = add_done_scan(db, breakdown=breakdown)
+    page = client.get(f"/result/{scan_id}").text
+    assert "cup: 9.6 points" in page
+    assert "Clutter: 24.0 points" in page
+
+
+def test_result_without_breakdown(client, db):
+    """Older scans without a breakdown still load."""
+    page = client.get(f"/result/{add_done_scan(db)}").text
+    assert "Lived-in" in page
+    assert "Score breakdown" not in page

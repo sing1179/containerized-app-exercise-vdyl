@@ -26,6 +26,7 @@ def register_result(app, db):
                 "total_objects": scan["total_objects"],
                 "status": scan["status"],
                 "processed_at": scan["processed_at"],
+                "breakdown": scan.get("breakdown"),
                 "image": image,
                 "done": True,
             }

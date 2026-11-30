@@ -141,6 +141,18 @@ def test_run_once_processes_one_scan(db):
     assert db.scans.find_one({"_id": second})["status"] == "pending"
 
 
+def test_run_once_handles_missing_created_at(db):
+    """A scan without created_at is processed and other scans don't change"""
+    other = add_scan(db, 20)
+    before = db.scans.find_one({"_id": other})
+    scan = {"status": "pending", "image": b"photo"}
+    scan_id = db.scans.insert_one(scan).inserted_id
+
+    assert worker.run_once(db, fake_analyze({"cup": 1}, 0.8)) is True
+    assert db.scans.find_one({"_id": scan_id})["status"] == "done"
+    assert db.scans.find_one({"_id": other}) == before
+
+
 def test_run_once_with_nothing_to_do(db):
     """run_once reports when the queue is empty"""
     assert worker.run_once(db, fake_analyze({}, 1.0)) is False

@@ -13,6 +13,17 @@ def fixture_weights(monkeypatch):
     monkeypatch.setattr(scoring, "OBJECT_WEIGHTS", TEST_WEIGHTS)
 
 
+def test_object_points_multiply_count_by_weight():
+    """Each object's points are its count multiplied by its weight."""
+    points = scoring.get_object_points({"cup": 2, "book": 3})
+    assert points == {"cup": 20, "book": 15}
+
+
+def test_object_points_leave_out_unlisted_objects():
+    """Objects without a weight are left out of the points."""
+    assert scoring.get_object_points({"cup": 1, "laptop": 4}) == {"cup": 10}
+
+
 def test_score_adds_count_times_weight():
     """Each object's count is multiplied by its weight and added up."""
     assert scoring.compute_score({"cup": 2, "book": 3}) == 35
@@ -63,6 +74,63 @@ def test_score_reaches_both_limits():
     """The combined score can be as low as 0 and as high as 100."""
     assert scoring.compute_score({}, negative_space=1.0) == 0
     assert scoring.compute_score({"cup": 10}, negative_space=0.0) == 100
+
+
+def test_breakdown_uses_object_share():
+    """With negative space, each object adds 60% of its points."""
+    breakdown = scoring.get_score_breakdown({"cup": 2, "book": 2}, negative_space=0.5)
+    assert breakdown["objects"] == pytest.approx({"cup": 12, "book": 6})
+
+
+def test_breakdown_without_negative_space_uses_full_points():
+    """Without negative space, listed objects add all of their points."""
+    breakdown = scoring.get_score_breakdown({"cup": 2, "laptop": 1})
+    assert breakdown["objects"] == pytest.approx({"cup": 20})
+
+
+@pytest.mark.parametrize(
+    "negative_space, expected",
+    [
+        (None, {"cup": 75, "book": 25}),
+        (1.0, {"cup": 45, "book": 15}),
+    ],
+)
+def test_breakdown_scales_points_over_the_cap(negative_space, expected):
+    """Object points over the cap are scaled down evenly."""
+    breakdown = scoring.get_score_breakdown({"cup": 15, "book": 10}, negative_space)
+    assert breakdown["objects"] == pytest.approx(expected)
+
+
+def test_breakdown_with_no_objects_is_empty():
+    """No objects means there are no object points to show."""
+    breakdown = scoring.get_score_breakdown({}, negative_space=0.5)
+    assert breakdown["objects"] == {}
+
+
+@pytest.mark.parametrize(
+    "negative_space, expected",
+    [(None, 0), (1.0, 0), (0.75, 10), (0.0, 40)],
+)
+def test_breakdown_includes_clutter(negative_space, expected):
+    """Clutter adds up to 40 points, or 0 without negative space."""
+    breakdown = scoring.get_score_breakdown({}, negative_space)
+    assert breakdown["clutter"] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "counts, negative_space",
+    [
+        ({"cup": 2, "book": 1}, None),
+        ({"cup": 2}, 0.72),
+        ({"cup": 15, "book": 10}, 0.25),
+        ({"laptop": 1}, 0.75),
+    ],
+)
+def test_breakdown_adds_up_to_score(counts, negative_space):
+    """The object and clutter points add up to the score after rounding."""
+    breakdown = scoring.get_score_breakdown(counts, negative_space)
+    total = sum(breakdown["objects"].values()) + breakdown["clutter"]
+    assert round(total) == scoring.compute_score(counts, negative_space)
 
 
 @pytest.mark.parametrize(

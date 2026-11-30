@@ -152,8 +152,25 @@ def test_run_processes_queue_then_waits(db):
     sleep.assert_called_once_with(worker.POLL_INTERVAL)
 
 
-def test_main_starts_worker():
-    """main connects to the database and starts the loop"""
-    with patch.object(worker, "get_db") as get_db, patch.object(worker, "run") as run:
+def test_main_loads_model_and_starts_worker():
+    """main loads the model, connects to the database and starts the loop"""
+    with (
+        patch.object(worker, "get_model") as get_model,
+        patch.object(worker, "get_db") as get_db,
+        patch.object(worker, "run") as run,
+    ):
         worker.main()
+    get_model.assert_called_once_with()
     run.assert_called_once_with(get_db.return_value)
+
+
+def test_main_does_not_start_if_model_fails_to_load():
+    """No scans are processed if the model can't be loaded"""
+    with (
+        patch.object(worker, "get_model", side_effect=RuntimeError),
+        patch.object(worker, "get_db"),
+        patch.object(worker, "run") as run,
+    ):
+        with pytest.raises(RuntimeError):
+            worker.main()
+    run.assert_not_called()

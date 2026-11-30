@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from pymongo import MongoClient, ReturnDocument
 
-from detector import analyze_desk
+from detector import analyze_desk, get_model
 from scoring import compute_score, get_tier
 
 POLL_INTERVAL = float(os.getenv("POLL_INTERVAL", "2"))
@@ -89,6 +89,7 @@ def main():
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
     )
     logger.info("Worker started, checking for scans every %s seconds", POLL_INTERVAL)
+    get_model()
     run(get_db())
 
 

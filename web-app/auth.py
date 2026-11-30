@@ -6,7 +6,7 @@ from users import create_user, verify_user
 
 
 def register_auth(app, db):
-    """Add the register and login pages to the app."""
+    """Add the register and login and logout pages to the app."""
 
     @app.route("/register", methods=["GET", "POST"])
     def register():
@@ -34,7 +34,7 @@ def register_auth(app, db):
             return redirect(url_for("home"))
         return render_template("login.html")
 
-    @app.route("/logout", methods=["GET"])
+    @app.route("/logout")
     def logout():
-        session.clear()
+        session.pop("user", None)
         return redirect(url_for("home"))

@@ -67,3 +67,29 @@ def test_login_wrong_password(client, db):
     assert b"Wrong username or password." in response.data
     with client.session_transaction() as sess:
         assert "user" not in sess
+
+
+def test_logout_clears_session(client, db):
+    """Logging out removes the user from the session."""
+    create_user(db, "veer", "pw")
+    client.post("/login", data={"username": "veer", "password": "pw"})
+    response = client.get("/logout")
+    assert response.status_code == 302
+    with client.session_transaction() as sess:
+        assert "user" not in sess
+
+
+def test_home_nav_logged_in(client):
+    """The home page shows the logged-in user and a logout link."""
+    with client.session_transaction() as sess:
+        sess["user"] = "veer"
+    response = client.get("/")
+    assert b"Logged in as veer" in response.data
+    assert b"Log out" in response.data
+
+
+def test_home_nav_logged_out(client):
+    """The home page shows login links when logged out."""
+    response = client.get("/")
+    assert b"Log in" in response.data
+    assert b"Log out" not in response.data

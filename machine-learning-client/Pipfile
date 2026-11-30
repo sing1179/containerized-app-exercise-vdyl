@@ -13,6 +13,7 @@ pylint = "*"
 black = "*"
 pytest = "*"
 pytest-cov = "*"
+mongomock = "*"
 
 [requires]
 python_version = "3.13"

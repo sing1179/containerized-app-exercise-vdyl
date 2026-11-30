@@ -17,5 +17,14 @@ services:
     depends_on:
       - mongodb
 
+  machine-learning-client:
+    build: ./machine-learning-client
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DBNAME: ${MONGO_DBNAME:-rate_my_desk}
+    depends_on:
+      - mongodb
+    restart: on-failure
+    
 volumes:
   mongo-data:

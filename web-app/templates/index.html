@@ -9,6 +9,7 @@
     <nav>
         <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
         {% if session.user %}
+          <a href="{{ url_for('capture') }}">Capture Desk</a>
           <a href="{{ url_for('history') }}">My history</a>
           <span>Logged in as {{ session.user }}</span>
           <a href="{{ url_for('logout') }}">Log out</a>

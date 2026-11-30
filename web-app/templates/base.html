@@ -10,6 +10,7 @@
         <nav>
             <a href = "{{ url_for('home') }}">Home</a>
             <a href = "{{ url_for('leaderboard') }}">Leaderboard</a>
+            <a href = "{{ url_for('capture') }}">Capture</a>
             {% if 'user' not in session %}
                 <a href = "{{ url_for('login') }}" class = "nav-right">Login</a>
             {% else %}
@@ -23,4 +24,14 @@
             {% block scripts %}{% endblock %}
         </main>
     </body>
+    <script>
+        document.getElementById("capture-link").addEventListener("click", function(event) {
+            event.preventDefault();
+            showDropdown();
+        });
+
+        function showDropdown() {
+            document.getElementsByClassName("dropdown-content")[0].style.display = "block";
+        }
+    </script>
 </html>

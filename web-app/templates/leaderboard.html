@@ -4,13 +4,13 @@
 
   <h1>Leaderboard</h1>
     {% if cleanest %}
-      <h2>Cleanest desks</h2>
+      <h2>Cleanest Desks</h2>
       <ol>
         {% for scan in cleanest %}
           <li>{{ scan.user }}: {{ scan.score }} ({{ scan.tier }})</li>
         {% endfor %}
       </ol>
-      <h2>Messiest desks</h2>
+      <h2>Messiest Desks</h2>
       <ol>
         {% for scan in messiest %}
           <li>{{ scan.user }}: {{ scan.score }} ({{ scan.tier }})</li>

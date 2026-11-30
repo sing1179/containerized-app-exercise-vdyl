@@ -9,6 +9,8 @@ from auth import register_auth
 from history import register_history
 from leaderboard import register_leaderboard
 from capture import register_capture
+from upload import register_upload
+from result import register_result
 
 
 def create_app(db=None):
@@ -34,6 +36,8 @@ def create_app(db=None):
     register_history(app, db)
     register_leaderboard(app, db)
     register_capture(app, db)
+    register_upload(app, db)
+    register_result(app, db)
 
     return app
 

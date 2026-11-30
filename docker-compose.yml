@@ -16,7 +16,8 @@ services:
       SECRET_KEY: ${SECRET_KEY:-dev}
     depends_on:
       - mongodb
-
+    develop:
+      action: rebuild
   machine-learning-client:
     build: ./machine-learning-client
     environment:

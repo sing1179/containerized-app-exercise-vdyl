@@ -1,11 +1,8 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>History - Rate My Desk</title>
-  </head>
-  <body>
-    <h1>{{ username }}'s desk history</h1>
+{% extends "base.html" %}
+
+{% block content %}
+
+    <h1>{{ username }}'s Desk History</h1>
     {% if scans %}
       <p>
         Average score: {{ stats.average }} &middot;
@@ -27,20 +24,27 @@
           </tr>
         {% endfor %}
       </table>
-      <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-      <script>
-        new Chart(document.getElementById("score-chart"), {
-          type: "line",
-          data: {
-            labels: {{ chart_labels | tojson }},
-            datasets: [{ label: "Score", data: {{ chart_scores | tojson }} }],
-          },
-          options: { scales: { y: { min: 0, max: 100 } } },
-        });
-      </script>
     {% else %}
       <p>No scans yet.</p>
     {% endif %}
-    <p><a href="{{ url_for('home') }}">Back home</a></p>
-  </body>
-</html>
+
+{% endblock %}
+
+{% block scripts %}
+
+  {% if scans %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+      new Chart(document.getElementById("score-chart"), {
+        type: "line",
+        data: {
+          labels: {{ chart_labels | tojson }},
+          datasets: [{ label: "Score", data: {{ chart_scores | tojson }} }],
+        },
+        options: { scales: { y: { min: 0, max: 100 } } },
+      });
+    </script>
+  
+  {% endif %}
+
+{% endblock %}

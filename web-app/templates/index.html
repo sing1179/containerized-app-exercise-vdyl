@@ -1,23 +1,7 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Rate My Desk</title>
-  </head>
-  <body>
+{% extends "base.html" %}
+
+{% block content %}
     <h1>Rate My Desk</h1>
-    <nav>
-        <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
-        {% if session.user %}
-          <a href="{{ url_for('capture') }}">Capture Desk</a>
-          <a href="{{ url_for('history') }}">My history</a>
-          <span>Logged in as {{ session.user }}</span>
-          <a href="{{ url_for('logout') }}">Log out</a>
-        {% else %}
-          <a href="{{ url_for('login') }}">Log in</a>
-          <a href="{{ url_for('register') }}">Register</a>
-        {% endif %}
-      </nav>
     {% if scans %}
       <ul>
         {% for scan in scans %}
@@ -27,5 +11,5 @@
     {% else %}
       <p>No desks rated yet.</p>
     {% endif %}
-  </body>
-</html>
+
+{% endblock %}

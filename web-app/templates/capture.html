@@ -1,28 +1,26 @@
-<!doctype html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="utf-8">
-  <title>Capture - Rate My Desk</title>
-</head>
+{% block content %}
 
-<body>
-  <h1>Capture Desk</h1>
-  <div class="camera">
+<h1>Capture Desk</h1>
+<div class="camera">
     <video id="video">Video stream not available.</video>
     <button id="permissions-button">Start Camera</button>
     <button id="start-button">Capture photo</button>
     <input class="file-uploader" type="file" name="file" onchange="upload()" accept="image/*" />
     <button id="submit-button" onclick="submit()">Submit photo</button>
     <p id="tba">Photo to be analyzed:</p>
-  </div>
-  <canvas id="canvas"></canvas>
-  <div class="output">
+</div>
+<canvas id="canvas"></canvas>
+<div class="output">
     <img id="photo" src="" alt="The screen capture will appear in this box." />
-  </div>
+</div>
 
-  <p><a href="{{ url_for('home') }}">Back home</a></p>
-  <script>
+{% endblock %}
+
+{% block scripts %}
+
+<script>
     const width = 320; // We will scale the photo width to this
     let height = 0; // This will be computed based on the input stream
 
@@ -36,18 +34,18 @@
     const submitButton = document.getElementById("submit-button");
     const tba = document.getElementById("tba");
     allowButton.addEventListener("click", () => {
-      navigator.mediaDevices
+        navigator.mediaDevices
         .getUserMedia({ video: true, audio: false })
         .then((stream) => {
-          video.srcObject = stream;
-          video.play();
+            video.srcObject = stream;
+            video.play();
         })
         .catch((err) => {
-          console.error(`An error occurred: ${err}`);
+            console.error(`An error occurred: ${err}`);
         });
     });
     video.addEventListener("canplay", (ev) => {
-      if (!streaming) {
+        if (!streaming) {
         height = video.videoHeight / (video.videoWidth / width);
 
         video.setAttribute("width", width);
@@ -55,25 +53,25 @@
         canvas.setAttribute("width", width);
         canvas.setAttribute("height", height);
         streaming = true;
-      }
+        }
     });
     startButton.addEventListener("click", (ev) => {
-      takePicture();
-      ev.preventDefault();
+        takePicture();
+        ev.preventDefault();
     });
     function clearPhoto() {
-      const context = canvas.getContext("2d");
-      context.fillStyle = "#aaaaaa";
-      context.fillRect(0, 0, canvas.width, canvas.height);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#aaaaaa";
+        context.fillRect(0, 0, canvas.width, canvas.height);
 
-      const data = canvas.toDataURL("image/png");
-      photo.setAttribute("src", data);
+        const data = canvas.toDataURL("image/png");
+        photo.setAttribute("src", data);
     }
 
     clearPhoto();
     function takePicture() {
-      const context = canvas.getContext("2d");
-      if (width && height) {
+        const context = canvas.getContext("2d");
+        if (width && height) {
         canvas.width = width;
         canvas.height = height;
         context.drawImage(video, 0, 0, width, height);
@@ -81,74 +79,54 @@
         canvas.style.display = "block";
         const data = canvas.toDataURL("image/png");
         photo.setAttribute("src", data);
-      } else {
+        } else {
         clearPhoto();
-      }
+        }
     }
     function upload() {
-      const fileUploadInput = document.querySelector('.file-uploader');
-      const image = fileUploadInput.files[0];
+        const fileUploadInput = document.querySelector('.file-uploader');
+        const image = fileUploadInput.files[0];
 
-      if (!image.type.includes('image')) {
+        if (!image.type.includes('image')) {
         return alert('Only images are allowed!');
-      }
+        }
 
-      if (image.size > 10_000_000) {
+        if (image.size > 10_000_000) {
         return alert('Maximum upload size is 10MB!');
-      }
-      const fileReader = new FileReader();
-      fileReader.readAsDataURL(image);
-      fileReader.onload = (fileReaderEvent) => {
+        }
+        const fileReader = new FileReader();
+        fileReader.readAsDataURL(image);
+        fileReader.onload = (fileReaderEvent) => {
         photo.src = `${fileReaderEvent.target.result}`;
         const context = canvas.getContext("2d");
         let imageBitmap = new Image();
         imageBitmap.src = photo.src;
         imageBitmap.onload = () => {
-          context.drawImage(imageBitmap, 0, 0, canvas.width, canvas.height);
+            context.drawImage(imageBitmap, 0, 0, canvas.width, canvas.height);
         };
         tba.style.display = "block";
         canvas.style.display = "block";
-      }
+        }
     }
     function submit() {
-      const dataURL = canvas.toDataURL("image/png");
-      fetch("/upload", {
+        const dataURL = canvas.toDataURL("image/png");
+        fetch("/upload", {
         method: "POST",
         body: JSON.stringify({ file: dataURL }),
         headers: {
-          "Content-Type": "application/json"
+            "Content-Type": "application/json"
         }
-      })
+        })
         .then(response => response.json())
         .then(data => {
-          // alert(data.uploadId);
-          window.location.href = `/result/${data.uploadId}`;
+            // alert(data.uploadId);
+            window.location.href = `/result/${data.uploadId}`;
         })
         .catch(error => {
-          console.error("Error:", error);
-          alert("An error occurred while uploading the image.");
+            console.error("Error:", error);
+            alert("An error occurred while uploading the image.");
         });
     }
-  </script>
-  <style>
-    #photo {
-      display:none;
-    }
+</script>
 
-    .camera {
-      display: flex;
-      flex-direction: column;
-      gap:3px;
-    }
-
-    #tba {
-      display:none;
-    }
-
-    #canvas {
-      display:none;
-    }
-  </style>
-</body>
-
-</html>
+{% endblock %}

@@ -22,4 +22,4 @@ jobs:
       - name: Build Docker image
         run: docker build -t machine-learning-client .
       - name: Test with coverage
-        run: pipenv run pytest --cov=. --cov-report=term-missing --cov-fail-under=80
+        run: pipenv run pytest --cov=detector --cov=scoring --cov=worker --cov-report=term-missing --cov-fail-under=80

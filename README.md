@@ -10,11 +10,11 @@ The web app lets you sign up, upload a photo, see your result, track your score 
 
 ## Team
 
-- [sing1179](https://github.com/sing1179)
-- [YusefMoustafa](https://github.com/YusefMoustafa)
-- [denisekos](https://github.com/denisekos)
-- [9021007](https://github.com/9021007)
-- [monica9482](https://github.com/monica9482)
+- [Veer Pratap Singh](https://github.com/sing1179)
+- [Yusef Moustafa](https://github.com/YusefMoustafa)
+- [Denise Koswara](https://github.com/denisekos)
+- [Levi Gilbert-Adler](https://github.com/9021007)
+- [Monica Lee](https://github.com/monica9482)
 
 ## How it works
 
@@ -78,13 +78,22 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) insta
 docker compose up --build
 ```
 
-This starts MongoDB, the web app and the machine learning client. The first build takes several minutes because it downloads PyTorch and the model weights. Open [http://localhost:8080](http://localhost:8080).
+This starts MongoDB, the web app and the machine learning client. The first build takes 10-15 minutes because it downloads PyTorch and the model weights. Later builds reuse Docker's cache and start in seconds. Open [http://localhost:8080](http://localhost:8080).
+
+To try it out:
+
+1. Register an account and log in.
+2. Go to the capture page and take or upload a photo of your desk.
+3. Wait on the result page for your score and tier. It updates on its own once the photo is analyzed.
+4. See all your scores and a chart on your history page, and compare with others on the leaderboard.
 
 To stop everything, press `Ctrl+C` and run:
 
 ```bash
 docker compose down
 ```
+
+To also delete all saved users and scans, run `docker compose down -v`.
 
 If port 27017 is already in use, stop any other MongoDB container first with `docker stop mongodb`.
 

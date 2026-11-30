@@ -92,6 +92,20 @@ def test_empty_desk_is_done_not_an_error(db):
     assert saved["tier"] == "Monk"
 
 
+def test_unlisted_objects_are_scored_from_clutter(db):
+    """A photo with only unlisted objects is done and scored from its clutter"""
+    scan_id = add_scan(db, 20)
+    analyze = fake_analyze({"laptop": 1}, 0.75)
+    worker.process_scan(db, db.scans.find_one({"_id": scan_id}), analyze)
+
+    saved = db.scans.find_one({"_id": scan_id})
+    assert saved["status"] == "done"
+    assert saved["objects"] == {"laptop": 1}
+    assert saved["total_objects"] == 1
+    assert saved["score"] == 10
+    assert saved["tier"] == "Monk"
+
+
 def test_corrupt_image_marks_scan_as_error(db):
     """A file that isn't a real image fails that scan without crashing"""
     scan_id = add_scan(db, 20, image=b"not an image")

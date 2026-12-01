@@ -7,12 +7,13 @@ from bson.objectid import ObjectId
 from flask import request, session
 
 
-def upload_to_db(db, file_bytes, username):
+def upload_to_db(db, file_bytes, username, shared=False):
     """Save the photo as a pending scan for this user."""
     scan = {
         "user": username,
         "status": "pending",
         "image": file_bytes,
+        "shared": shared,
         "created_at": datetime.now(timezone.utc),
     }
     result = db.scans.insert_one(scan)
@@ -32,12 +33,13 @@ def register_upload(app, db):
         file = base64.b64decode(
             request.json["file"].replace("data:image/png;base64,", "")
         )
-        upload_id = upload_to_db(db, file, session["user"])
+        shared = bool(request.json.get("shared"))
+        upload_id = upload_to_db(db, file, session["user"], shared)
         return {"status": "ok", "uploadId": upload_id}
 
     @app.route("/images/<path:path>")
     def uploaded_file(path):
         scan = db.scans.find_one({"_id": ObjectId(path)})
-        if scan:
+        if scan and (scan.get("shared") or scan.get("user") == session.get("user")):
             return scan["image"], 200, {"Content-Type": "image/png"}
         return "File not found", 404

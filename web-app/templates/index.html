@@ -1,15 +1,24 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <h1>Rate My Desk</h1>
-    {% if scans %}
-      <ul>
-        {% for scan in scans %}
-          <li>{{ scan.user }}: {{ scan.score }} ({{ scan.tier }})</li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>No desks rated yet.</p>
-    {% endif %}
+    <section class="hero">
+        <h1>Rate My Desk</h1>
+        <p>Snap a photo of your desk and find out how messy it really is, from Monk to Crime Scene.</p>
+        <a class="button" href="{{ url_for('capture') }}">Rate my desk</a>
+    </section>
 
+    <h2>Shared desks</h2>
+    {% if scans %}
+        <div class="desk-grid">
+            {% for scan in scans %}
+                <div class="desk-card">
+                    <img src="{{ url_for('uploaded_file', path=scan._id | string) }}" alt="{{ scan.user }}'s desk">
+                    <p><strong>{{ scan.user }}</strong></p>
+                    <p>{{ scan.score }} &middot; {{ scan.tier }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+    <p>No desks rated yet. Tick "Share my desk" when you upload to show yours here.</p>
+    {% endif %}
 {% endblock %}

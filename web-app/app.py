@@ -25,7 +25,8 @@ def create_app(db=None):
 
     @app.route("/")
     def home():
-        scans = db.scans.find({"status": "done"}).sort("created_at", -1).limit(10)
+        scans = db.scans.find({"status": "done", "shared": True})
+        scans = scans.sort("created_at", -1).limit(10)
         return render_template("index.html", scans=list(scans))
 
     @app.route("/health")

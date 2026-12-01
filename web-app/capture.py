@@ -3,7 +3,7 @@
 from flask import render_template
 
 
-def register_capture(app, db):
+def register_capture(app):
     """Add the capture page to the app."""
 
     @app.route("/capture")

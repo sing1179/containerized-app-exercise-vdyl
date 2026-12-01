@@ -1,23 +1,20 @@
 """Upload route"""
 
-from flask import render_template, Flask, flash, request, redirect, url_for, send_from_directory
 import os
-from werkzeug.utils import secure_filename
 import random
 import base64
-from pymongo import MongoClient, ReturnDocument
+from flask import flash, request, redirect
+from pymongo import MongoClient
 from bson.objectid import ObjectId
 
 def get_db():
     client = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017"))
     return client[os.getenv("MONGO_DBNAME", "rate_my_desk")]
 
-# db.scans.push({"status": "pending", "image": buffer})
-
-def upload_to_db(db, fileBytes):
+def upload_to_db(db, file_bytes):
     scan = {
         "status": "pending",
-        "image": fileBytes
+        "image": file_bytes
     }
     result = db.scans.insert_one(scan)
     return str(result.inserted_id)
@@ -39,14 +36,13 @@ def register_upload(app, db):
             filename = hex(random.getrandbits(128))[2:] + '.png'
             print(f"Uploading file: {filename}")
             if file:
-                uploadId = upload_to_db(db, file)
+                upload_id = upload_to_db(db, file)
                 flash('File successfully uploaded')
-                return {"status": "ok", "uploadId": uploadId}
+                return {"status": "ok", "uploadId": upload_id}
             
     @app.route('/images/<path:path>')
     def uploaded_file(path):
         scan = db.scans.find_one({"_id": ObjectId(path)})
         if scan:
             return scan["image"], 200, {'Content-Type': 'image/png'}
-        else:
-            return "File not found", 404
+        return "File not found", 404

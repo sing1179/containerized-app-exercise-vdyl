@@ -1,9 +1,9 @@
 """Result polling page"""
 
-from flask import render_template
-from pymongo import MongoClient, ReturnDocument
-from bson.objectid import ObjectId
 import base64
+from flask import render_template
+from pymongo import MongoClient
+from bson.objectid import ObjectId
 
 
 def get_db():
@@ -12,11 +12,11 @@ def get_db():
 
 
 def register_result(app, db):
-    @app.route("/result/<uploadId>")
-    def result(uploadId):
-        if len(uploadId) != 24:
+    @app.route("/result/<upload_id>")
+    def result(upload_id):
+        if len(upload_id) != 24:
             return "Invalid upload ID", 400
-        scan = db.scans.find_one({"_id": ObjectId(uploadId)})
+        scan = db.scans.find_one({"_id": ObjectId(upload_id)})
         if scan:
             if scan["status"] == "done":
                 results = {
@@ -38,5 +38,5 @@ def register_result(app, db):
                 }
         else:
             return "Scan not found", 404
-        
+
         return render_template("result.html", result=results)

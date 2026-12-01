@@ -8,6 +8,7 @@
     <button id="permissions-button">Start Camera</button>
     <button id="start-button">Capture photo</button>
     <input class="file-uploader" type="file" name="file" onchange="upload()" accept="image/*" />
+    <label><input type="checkbox" id="share"> Share my desk on the home page</label>
     <button id="submit-button" onclick="submit()">Submit photo</button>
     <p id="tba">Photo to be analyzed:</p>
 </div>
@@ -112,7 +113,7 @@
         const dataURL = canvas.toDataURL("image/png");
         fetch("/upload", {
         method: "POST",
-        body: JSON.stringify({ file: dataURL }),
+        body: JSON.stringify({ file: dataURL, shared: document.getElementById("share").checked }),        
         headers: {
             "Content-Type": "application/json"
         }

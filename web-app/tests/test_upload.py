@@ -48,6 +48,7 @@ def test_upload_saves_scan_for_user(client, db):
     assert scan["status"] == "pending"
     assert scan["image"] == b"photo"
     assert scan["created_at"] is not None
+    assert scan["shared"] is False
 
 
 def test_upload_without_file(client):
@@ -57,10 +58,22 @@ def test_upload_without_file(client):
 
 
 def test_uploaded_image(client, db):
-    """A saved photo is served back."""
-    scan_id = db.scans.insert_one({"image": b"photo"}).inserted_id
-    assert client.get(f"/images/{scan_id}").data == b"photo"
+    """Shared photos are public and private ones only show to their owner."""
+    shared = db.scans.insert_one({"image": b"photo", "shared": True}).inserted_id
+    private = db.scans.insert_one({"image": b"secret", "user": "veer"}).inserted_id
+    assert client.get(f"/images/{shared}").data == b"photo"
+    assert client.get(f"/images/{private}").status_code == 404
+    log_in(client)
+    assert client.get(f"/images/{private}").data == b"secret"
     assert client.get("/images/" + "0" * 24).status_code == 404
+
+
+def test_upload_can_share(client, db):
+    """An upload marked as shared is saved as shared."""
+    log_in(client)
+    response = client.post("/upload", json={"file": photo(), "shared": True})
+    scan = db.scans.find_one({"_id": ObjectId(response.get_json()["uploadId"])})
+    assert scan["shared"] is True
 
 
 def test_capture_requires_login(client):

@@ -23,19 +23,35 @@ def test_home_with_no_scans(client):
     response = client.get("/")
     assert response.status_code == 200
     assert b"No desks rated yet." in response.data
+    assert b"Rate my desk" in response.data
 
 
-def test_home_lists_done_scans(client, db):
-    """The home page lists finished scans and skips pending ones."""
+def test_home_lists_shared_scans(client, db):
+    """The home page lists finished shared scans only."""
     db.scans.insert_many(
         [
-            {"user": "veer", "status": "done", "score": 42, "tier": "Lived-in"},
-            {"user": "levi", "status": "pending"},
+            {
+                "user": "veer",
+                "status": "done",
+                "shared": True,
+                "score": 42,
+                "tier": "Lived-in",
+            },
+            {"user": "levi", "status": "pending", "shared": True},
+            {
+                "user": "monica",
+                "status": "done",
+                "shared": False,
+                "score": 10,
+                "tier": "Monk",
+            },
         ]
     )
     response = client.get("/")
-    assert b"veer: 42 (Lived-in)" in response.data
+    assert b"42 &middot; Lived-in" in response.data
+    assert b"/images/" in response.data
     assert b"levi" not in response.data
+    assert b"monica" not in response.data
 
 
 def test_health(client):

@@ -39,6 +39,15 @@ def test_top_scans_limit(db):
     assert len(top_scans(db, limit=2)) == 2
 
 
+def test_top_scans_one_per_user(db):
+    """Each user appears once, with their cleanest or messiest score."""
+    db.scans.insert_one(
+        {"user": "veer", "status": "done", "score": 80, "tier": "Chaos"}
+    )
+    assert [scan["score"] for scan in top_scans(db)] == [12, 40, 90]
+    assert [scan["score"] for scan in top_scans(db, messiest=True)] == [90, 80, 40]
+
+
 def test_leaderboard_page(db):
     """The leaderboard page shows finished scans."""
     response = create_app(db).test_client().get("/leaderboard")

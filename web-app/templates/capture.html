@@ -9,13 +9,13 @@
     <button id="start-button">Capture photo</button>
     <input class="file-uploader" type="file" name="file" onchange="upload()" accept="image/*" />
     <label><input type="checkbox" id="share"> Share my desk on the home page</label>
-    <button id="submit-button" onclick="submit()">Submit photo</button>
     <p id="tba">Photo to be analyzed:</p>
 </div>
 <canvas id="canvas"></canvas>
 <div class="output">
     <img id="photo" src="" alt="The screen capture will appear in this box." />
 </div>
+<button id="submit-button" style="width:100%;" onclick="submit()">Submit photo</button>
 
 {% endblock %}
 
@@ -34,12 +34,16 @@
     const allowButton = document.getElementById("permissions-button");
     const submitButton = document.getElementById("submit-button");
     const tba = document.getElementById("tba");
+    startButton.style.display = "none";
+    submitButton.style.display = "none";
     allowButton.addEventListener("click", () => {
         navigator.mediaDevices
         .getUserMedia({ video: true, audio: false })
         .then((stream) => {
             video.srcObject = stream;
             video.play();
+            allowButton.style.display = "none";
+            startButton.style.display = "block";
         })
         .catch((err) => {
             console.error(`An error occurred: ${err}`);
@@ -78,6 +82,7 @@
         context.drawImage(video, 0, 0, width, height);
         tba.style.display = "block";
         canvas.style.display = "block";
+        submitButton.style.display = "block";
         const data = canvas.toDataURL("image/png");
         photo.setAttribute("src", data);
         } else {

@@ -169,6 +169,46 @@ h2 {
     margin-bottom: 15px;
 }
 
+/* Result */
+
+.result-div {
+  display: flex;
+  gap: 20px;
+}
+
+#result-img {
+    outline: 8px solid #B9C8B1;
+    margin-bottom: 15px;
+    width: 400px;
+    height: auto;
+}
+
+details h2 {
+    display: inline;
+}
+
+details {
+    margin-bottom: 15px;
+}
+
+#tier-table {
+    /*display: inline;*/
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+#tier-table td, #tier-table th {
+    border: 1px solid #e6e6e6;
+    text-align: left;
+    padding: 8px;
+}
+
+#tier-table tr:nth-child(even) {
+  background-color: #e6e6e6;
+}
+
 /* Home */
 
 .hero {

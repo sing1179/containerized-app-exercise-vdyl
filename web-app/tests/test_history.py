@@ -104,9 +104,9 @@ def test_history_shows_stats_and_chart(db):
 
 def test_deleted_scan_not_in_history(db):
     """The history page will not show a scan that is deleted"""
-    scanId = db.scans.find_one({"user": "veer", "tier": "Chaos"})["_id"]
-    response = logged_in_client(db, "veer").post(f"/scans/delete/{scanId}")
-    assert db.scans.find_one({"_id": scanId}) is None
+    scan_id = db.scans.find_one({"user": "veer", "tier": "Chaos"})["_id"]
+    response = logged_in_client(db, "veer").post(f"/scans/delete/{scan_id}")
+    assert db.scans.find_one({"_id": scan_id}) is None
     assert b"70" not in response.data
     assert b"Chaos" not in response.data
 

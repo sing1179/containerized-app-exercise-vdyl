@@ -3,19 +3,34 @@
 {% block content %}
 
 <h1>Capture Desk</h1>
-<div class="camera">
-    <video id="video">Video stream not available.</video>
-    <button id="permissions-button">Start Camera</button>
-    <button id="start-button">Capture photo</button>
-    <input class="file-uploader" type="file" name="file" onchange="upload()" accept="image/*" />
-    <label><input type="checkbox" id="share"> Share my desk on the home page</label>
-    <button id="submit-button" onclick="submit()">Submit photo</button>
-    <p id="tba">Photo to be analyzed:</p>
+
+<div class = "capture">
+    <form id = "capture-form">
+        <input type = "radio" id = "take-photo" name = "capture-method" value = "on" checked>
+        <label for = "create">Take Photo</label>
+        <input type = "radio" id = "choose-file" name = "capture-method" value = "off">
+        <label for = "existing">Choose File</label>
+    </form>
+
+    <div id="camera">
+        <button id="permissions-button">Start Camera</button>
+        <button id="start-button">Capture photo</button>
+        <video id="video">Video stream not available.</video>
+    </div>
+
+    <div id="file">
+        <input id="file-uploader" type="file" name="file" onchange="upload()" accept="image/*" />
+    </div>
+
+    <div id="output">
+        <p id="tba">Photo to be analyzed:</p>
+        <canvas id="canvas"></canvas>
+        <img id="photo" src="" alt="The screen capture will appear in this box." />
+        <label><input type="checkbox" id="share"> Share my desk on the home page</label><br>
+        <button id="submit-button" onclick="submit()">Submit photo</button>
+    </div>
 </div>
-<canvas id="canvas"></canvas>
-<div class="output">
-    <img id="photo" src="" alt="The screen capture will appear in this box." />
-</div>
+
 
 {% endblock %}
 
@@ -34,25 +49,69 @@
     const allowButton = document.getElementById("permissions-button");
     const submitButton = document.getElementById("submit-button");
     const tba = document.getElementById("tba");
+    const fileContent = document.getElementById("file");
+    const camContent = document.getElementById("camera");
+    const captureForm = document.getElementById("capture-form");
+    const output = document.getElementById("output");
+    const fileUploadInput = document.getElementById("file-uploader");
+    startButton.style.display = "none";
+    fileContent.style.display = "none";
+    output.style.display = "none";
+    video.style.display = "none";
+    
     allowButton.addEventListener("click", () => {
-        navigator.mediaDevices
-        .getUserMedia({ video: true, audio: false })
-        .then((stream) => {
-            video.srcObject = stream;
-            video.play();
-        })
-        .catch((err) => {
-            console.error(`An error occurred: ${err}`);
-        });
+        if (startButton.style.display == "none") {
+            video.style.display = "block";
+            navigator.mediaDevices
+            .getUserMedia({ video: true, audio: false })
+            .then((stream) => {
+                video.srcObject = stream;
+                video.play();
+            })
+            .catch((err) => {
+                console.error(`An error occurred: ${err}`);
+            });
+            allowButton.innerHTML = "Stop Camera";
+            allowButton.style.backgroundColor = "#C53939";
+            startButton.style.display = "inline-block";
+        } else {
+            allowButton.innerHTML = "Start Camera";
+            allowButton.style.backgroundColor = "#7b9669";
+            startButton.style.display = "none";
+            video.srcObject.getTracks().forEach((track) => track.stop());
+            video.srcObject = null;
+            streaming = false;
+            video.style.display = "none";
+        }
     });
+
+    captureForm.addEventListener('change', (event) => {
+        if (event.target.value == "on") {
+            fileContent.style.display = "none";
+            camContent.style.display = "block";
+            output.style.display = "none";
+            fileUploadInput.value = "";
+
+        } else {
+            allowButton.innerHTML = "Start Camera";
+            allowButton.style.backgroundColor = "#7b9669";
+            startButton.style.display = "none";
+            fileContent.style.display = "block";
+            camContent.style.display = "none";
+            output.style.display = "none";
+            video.srcObject.getTracks().forEach((track) => track.stop());
+            video.srcObject = null;
+            streaming = false;
+            video.style.display = "none";
+        }
+    });
+
     video.addEventListener("canplay", (ev) => {
         if (!streaming) {
         height = video.videoHeight / (video.videoWidth / width);
 
         video.setAttribute("width", width);
         video.setAttribute("height", height);
-        canvas.setAttribute("width", width);
-        canvas.setAttribute("height", height);
         streaming = true;
         }
     });
@@ -76,8 +135,10 @@
         canvas.width = width;
         canvas.height = height;
         context.drawImage(video, 0, 0, width, height);
+        output.style.display = "block";
         tba.style.display = "block";
         canvas.style.display = "block";
+        canvas.style.outline = "8px solid #B9C8B1";
         const data = canvas.toDataURL("image/png");
         photo.setAttribute("src", data);
         } else {
@@ -85,7 +146,6 @@
         }
     }
     function upload() {
-        const fileUploadInput = document.querySelector('.file-uploader');
         const image = fileUploadInput.files[0];
 
         if (!image.type.includes('image')) {
@@ -105,8 +165,10 @@
         imageBitmap.onload = () => {
             context.drawImage(imageBitmap, 0, 0, canvas.width, canvas.height);
         };
+        output.style.display = "block";
         tba.style.display = "block";
         canvas.style.display = "block";
+        canvas.style.outline = "8px solid #B9C8B1";
         }
     }
     function submit() {

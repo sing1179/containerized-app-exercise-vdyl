@@ -22,7 +22,7 @@ main {
 /* Nav Bar */
 
 nav {
-    background-color: #404e3b;
+    background-color: #404F3C;
     padding: 18px 30px;
     display: flex;
     flex-wrap: nowrap;
@@ -128,7 +128,7 @@ h2 {
     text-decoration: none;
 }
 
-.form-actions button {
+.form-actions button, #camera button, #submit-button, #file-uploader::file-selector-button {
     font-size: 15px;
     background-color: #7b9669;
     color: white;
@@ -146,20 +146,28 @@ h2 {
     display:none;
 }
 
-.camera {
-    display: flex;
-    flex-direction: column;
-    gap:3px;
+#camera {
+    display: block;
+    gap:15px;
 }
 
-#tba {
-    display:none;
+#video {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    outline: 8px solid #B9C8B1;
+    object-fit: cover;
 }
 
-#canvas {
-    display:none;
+#take-photo, #choose-file {
+    accent-color: #B9C8B1;
+    margin-bottom: 15px;
 }
 
+#share {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
 
 /* Home */
 

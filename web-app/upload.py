@@ -49,9 +49,9 @@ def register_upload(app, db):
     @app.route("/scans/delete/<scan_id>", methods = ["POST"])
     def delete_scan(scan_id):
         try:
-            scanId = ObjectId(scan_id)
-        except Exception:
+            scan_id = ObjectId(scan_id)
+        except InvalidId:
             return "Invalid scan ID.", 400
 
-        db.scans.delete_one({"_id": scanId})
+        db.scans.delete_one({"_id": scan_id})
         return redirect(url_for("history"))

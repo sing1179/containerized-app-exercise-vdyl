@@ -56,8 +56,8 @@ def test_leaderboard_page(db):
             <td>90</td>
             <td>Crime Scene</td>
         """
-    self.assertContains(response, expected_row, html=True)
     assert response.status_code == 200
+    assert expected_row in response.get_data(as_text=True)
     assert b"levi" not in response.data
 
 

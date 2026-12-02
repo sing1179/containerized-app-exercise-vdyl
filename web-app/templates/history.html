@@ -14,13 +14,20 @@
         <tr>
           <th>Date</th>
           <th>Score</th>
-          <th>Tier</th>
+          <th colspan = "2">Tier</th>
         </tr>
         {% for scan in scans %}
           <tr>
             <td>{{ scan.created_at.strftime("%b %d, %Y") }}</td>
             <td>{{ scan.score }}</td>
-            <td>{{ scan.tier }}</td>
+            <td class = "tier-col">{{ scan.tier }}</td>
+            <td class = "delete-button">
+              <form method = "POST"
+                    action = "{{ url_for('delete_scan', scan_id = scan._id) }}"
+                    style = "display: inline;">
+                <button type ="submit">Delete</button>
+              </form>
+            </td>
           </tr>
         {% endfor %}
       </table>
@@ -43,6 +50,7 @@
         },
         options: { scales: { y: { min: 0, max: 100 } } },
       });
+
     </script>
   
   {% endif %}

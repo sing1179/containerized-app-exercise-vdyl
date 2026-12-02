@@ -181,6 +181,15 @@ th {
 .medal {
     padding-bottom: 1px;
 }
+
+.tier-col {
+    border-right: 0px;
+}
+
+.delete-button {
+    text-align: right;
+    border-left: 0px;
+}
 /* Home */
 
 .hero {

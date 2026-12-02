@@ -4,7 +4,9 @@ import base64
 from datetime import datetime, timezone
 
 from bson.objectid import ObjectId
-from flask import request, session
+from bson.errors import InvalidId
+from flask import request, session, redirect, url_for
+
 
 
 def upload_to_db(db, file_bytes, username, shared=False):
@@ -43,3 +45,13 @@ def register_upload(app, db):
         if scan and (scan.get("shared") or scan.get("user") == session.get("user")):
             return scan["image"], 200, {"Content-Type": "image/png"}
         return "File not found", 404
+
+    @app.route("/scans/delete/<scan_id>", methods = ["POST"])
+    def delete_scan(scan_id):
+        try:
+            scanId = ObjectId(scan_id)
+        except Exception:
+            return "Invalid scan ID.", 400
+
+        db.scans.delete_one({"_id": scanId})
+        return redirect(url_for("history"))

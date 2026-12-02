@@ -49,49 +49,6 @@ h1 {
     margin-bottom: 25px;
 }
 
-h2 {
-    font-size: 24px;
-}
-
-/* Mobile */
-
-@media (max-width: 600px) {
-    nav {
-        gap: 12px;
-        padding: 15px;
-    }
-
-    main {
-        margin: 15px;
-        padding: 18px;
-    }
-
-    h1 {
-        font-size: 26px;
-    }
-
-    table {
-        font-size: 14px;
-    }
-
-    th, td {
-        padding: 8px;
-    }
-
-    .stats-grid {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
-
-    .stat-card {
-        padding: 20px;
-    }
-
-    .stat-value {
-        font-size: 30px;
-    }
-}
-
 /* Form */
 
 .auth-form {
@@ -191,24 +148,39 @@ details {
     margin-bottom: 15px;
 }
 
-#tier-table {
-    /*display: inline;*/
+table {
     border-collapse: collapse;
     width: 100%;
     margin-top: 15px;
-    margin-bottom: 15px;
+    margin-bottom: 25px;
 }
 
-#tier-table td, #tier-table th {
+td, th {
     border: 1px solid #e6e6e6;
     text-align: left;
     padding: 8px;
 }
 
-#tier-table tr:nth-child(even) {
+tr:nth-child(odd) {
   background-color: #e6e6e6;
 }
 
+th {
+    background-color: #B9C8B1;
+}
+
+.leaderboard th {
+    font-size: 20px;
+}
+
+.leaderboard img {
+    height: 30px;
+    width: auto;
+}
+
+.medal {
+    padding-bottom: 1px;
+}
 /* Home */
 
 .hero {

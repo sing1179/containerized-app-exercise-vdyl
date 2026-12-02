@@ -21,11 +21,11 @@
             <td>{{ scan.created_at.strftime("%b %d, %Y") }}</td>
             <td>{{ scan.score }}</td>
             <td class = "tier-col">{{ scan.tier }}</td>
-            <td class = "delete-button">
+            <td class = "delete-button-tab">
               <form method = "POST"
                     action = "{{ url_for('delete_scan', scan_id = scan._id) }}"
                     style = "display: inline;">
-                <button type ="submit">Delete</button>
+                <button type ="submit" class = "delete-button"><img src = "{{ url_for('static', filename='images/trashcan.png') }}"></button>
               </form>
             </td>
           </tr>

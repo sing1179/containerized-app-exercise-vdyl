@@ -114,7 +114,7 @@ def test_result_shows_breakdown(client, db):
     breakdown = {"objects": {"cup": 9.6}, "clutter": 24.04}
     scan_id = add_done_scan(db, breakdown=breakdown)
     page = client.get(f"/result/{scan_id}").text
-    assert "cup: 9.6 points" in page
+    assert "Cup: 9.6 points" in page
     assert "Clutter: 24.0 points" in page
 
 
@@ -129,8 +129,8 @@ def test_result_shows_tips_in_order(client, db):
     """The result page keeps the saved order of the cleanup tips."""
     scan_id = add_done_scan(db, tips=[["cup", 10], ["book", 2]])
     page = client.get(f"/result/{scan_id}").text
-    cup_tip = page.index("cup: clear all to lower your score by 10")
-    book_tip = page.index("book: clear all to lower your score by 2")
+    cup_tip = page.index("Cup: clear to lower your score by 10")
+    book_tip = page.index("Book: clear to lower your score by 2")
     assert cup_tip < book_tip
 
 

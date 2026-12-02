@@ -8,7 +8,6 @@ from bson.errors import InvalidId
 from flask import request, session, redirect, url_for
 
 
-
 def upload_to_db(db, file_bytes, username, shared=False):
     """Save the photo as a pending scan for this user."""
     scan = {
@@ -46,7 +45,7 @@ def register_upload(app, db):
             return scan["image"], 200, {"Content-Type": "image/png"}
         return "File not found", 404
 
-    @app.route("/scans/delete/<scan_id>", methods = ["POST"])
+    @app.route("/scans/delete/<scan_id>", methods=["POST"])
     def delete_scan(scan_id):
         try:
             scan_id = ObjectId(scan_id)

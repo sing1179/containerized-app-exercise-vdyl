@@ -51,8 +51,13 @@ def test_top_scans_one_per_user(db):
 def test_leaderboard_page(db):
     """The leaderboard page shows finished scans."""
     response = create_app(db).test_client().get("/leaderboard")
+    expected_row = """
+            <td>yusef</td>
+            <td>90</td>
+            <td>Crime Scene</td>
+        """
+    self.assertContains(response, expected_row, html=True)
     assert response.status_code == 200
-    assert b"yusef: 90 (Crime Scene)" in response.data
     assert b"levi" not in response.data
 
 

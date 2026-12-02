@@ -101,3 +101,21 @@ def test_history_shows_stats_and_chart(db):
     assert b"Total scans: 2" in response.data
     assert b'["Nov 20", "Nov 24"]' in response.data
     assert b"[70, 30]" in response.data
+
+def test_deleted_scan_not_in_history(db):
+    """The history page will not show a scan that is deleted"""
+    scanId = db.scans.find_one({"user": "veer", "tier": "Chaos"})["_id"]
+    response = logged_in_client(db, "veer").post(f"/scans/delete/{scanId}")
+    assert db.scans.find_one({"_id": scanId}) is None
+    assert b"70" not in response.data
+    assert b"Chaos" not in response.data
+
+def test_deleted_scan_empty_history(db):
+    """The history page will show no stats if all scans are deleted"""
+    scanId = db.scans.find_one({"user": "veer", "tier": "Chaos"})["_id"]
+    scanId2 = db.scans.find_one({"user": "veer", "tier": "Tidy"})["_id"]
+    logged_in_client(db, "veer").post(f"/scans/delete/{scanId}")
+    response = logged_in_client(db, "veer").post(f"/scans/delete/{scanId2}", follow_redirects=True)
+    assert db.scans.find_one({"_id": scanId}) is None
+    assert db.scans.find_one({"_id": scanId2}) is None
+    assert b"No scans yet." in response.data

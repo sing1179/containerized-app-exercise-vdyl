@@ -4,30 +4,73 @@
 
 <h1>Scan Result</h1>
 {% if result.done %}
-    <img src="{{ result.image }}" alt="Uploaded image" />
-    <p>Score: {{ result.score }}</p>
-    <p>Tier: {{ result.tier }}</p>
-    {% if result.breakdown %}
-        <h2>Score breakdown</h2>
-        <ul>
-            {% for name, points in result.breakdown.objects.items() %}
-                <li>{{ name }}: {{ points | round(1) }} points</li>
-            {% endfor %}
-            <li>Clutter: {{ result.breakdown.clutter | round(1) }} points</li>
-        </ul>
-    {% endif %}
-    {% if result.tips is not none %}
-        <h2>Cleanup tips</h2>
-        {% if result.tips %}
-            <ul>
-                {% for name, drop in result.tips %}
-                    <li>{{ name }}: clear all to lower your score by {{ drop }}</li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>Clearing just one type of object won't lower your score.</p>
-        {% endif %}
-    {% endif %}
+    <div class = "result-div">
+        <div class = "result-left">
+            <img src="{{ result.image }}" alt="Uploaded image" id = "result-img" />
+        </div>
+        <div class = "result-right">
+            <details>
+                <summary>
+                    <h2>Score: {{ result.score }}</h2>
+                </summary>
+                {% if result.breakdown %}
+                <ul>
+                    {% for name, points in result.breakdown.objects.items() %}
+                        <li>{{ name | title }}: {{ points | round(1) }} points</li>
+                    {% endfor %}
+                    <li>Clutter: {{ result.breakdown.clutter | round(1) }} points</li>
+                </ul>
+            {% endif %}
+            </details>
+            <details>
+                <summary>
+                    <h2>Tier: {{ result.tier }}</h2>
+                </summary>
+                <table id = "tier-table">
+                    <tr>
+                        <th>Tier</th>
+                        <th>Score</th>
+                    </tr>
+                    <tr>
+                        <td>Monk</td>
+                        <td>0-15</td>
+                    </tr>
+                    <tr>
+                        <td>Tidy</td>
+                        <td>16-35</td>
+                    </tr>
+                    <tr>
+                        <td>Lived-in</td>
+                        <td>36-60</td>
+                    </tr>
+                    <tr>
+                        <td>Chaos</td>
+                        <td>61-80</td>
+                    </tr>
+                    <tr>
+                        <td>Crime Scene</td>
+                        <td>81-100</td>
+                    </tr>
+                </table>
+            </details>
+            {% if result.tips is not none %}
+                <details>
+                    <summary>
+                        <h2>Tips for Cleanup</h2>
+                    </summary>
+                    {% if result.tips %}
+                        <ul>
+                            {% for name, drop in result.tips %}
+                                <li>{{ name | title }}: Clear to lower your score by {{ drop }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>Clearing just one type of object won't lower your score.</p>
+                    {% endif %}
+                </details>
+            {% endif %}
+        </div>
+    </div>
 {% elif result.status == "error" %}
     <p>{{ result.error }}</p>
     <p><a href="{{ url_for('capture') }}">Try again</a></p>

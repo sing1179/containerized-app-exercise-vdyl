@@ -109,6 +109,18 @@ def test_result_pages(client, db):
     assert client.get("/result/" + "0" * 24).status_code == 404
 
 
+def test_result_is_private_unless_shared(client, db):
+    """Unshared results only show to their owner and shared ones show to everyone."""
+    mine = add_done_scan(db, user="veer")
+    other = add_done_scan(db, user="levi")
+    shared = add_done_scan(db, user="levi", shared=True)
+    assert client.get(f"/result/{mine}").status_code == 404
+    assert client.get(f"/result/{shared}").status_code == 200
+    log_in(client)
+    assert client.get(f"/result/{mine}").status_code == 200
+    assert client.get(f"/result/{other}").status_code == 404
+
+
 def test_result_shows_breakdown(client, db):
     """The result page shows rounded points for objects and clutter."""
     breakdown = {"objects": {"cup": 9.6}, "clutter": 24.04}

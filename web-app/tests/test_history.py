@@ -123,3 +123,25 @@ def test_deleted_scan_empty_history(db):
     assert db.scans.find_one({"_id": scan_id}) is None
     assert db.scans.find_one({"_id": scan_id2}) is None
     assert b"No scans yet." in response.data
+
+
+def test_delete_requires_login(db):
+    """Logged-out visitors can't delete scans."""
+    scan_id = db.scans.find_one({"user": "veer", "tier": "Chaos"})["_id"]
+    response = create_app(db).test_client().post(f"/scans/delete/{scan_id}")
+    assert response.headers["Location"].endswith("/login")
+    assert db.scans.find_one({"_id": scan_id}) is not None
+
+
+def test_cannot_delete_another_users_scan(db):
+    """Users can only delete their own scans."""
+    scan_id = db.scans.find_one({"user": "yusef"})["_id"]
+    logged_in_client(db, "veer").post(f"/scans/delete/{scan_id}")
+    assert db.scans.find_one({"_id": scan_id}) is not None
+
+
+def test_delete_with_invalid_id(db):
+    """A malformed scan ID is rejected."""
+    response = logged_in_client(db, "veer").post("/scans/delete/not-an-id")
+    assert response.status_code == 400
+    assert db.scans.count_documents({}) == 4

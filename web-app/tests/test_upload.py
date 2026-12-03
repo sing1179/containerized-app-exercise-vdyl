@@ -129,8 +129,8 @@ def test_result_shows_tips_in_order(client, db):
     """The result page keeps the saved order of the cleanup tips."""
     scan_id = add_done_scan(db, tips=[["cup", 10], ["book", 2]])
     page = client.get(f"/result/{scan_id}").text
-    cup_tip = page.index("Cup: clear to lower your score by 10")
-    book_tip = page.index("Book: clear to lower your score by 2")
+    cup_tip = page.index("Cup: Clear to lower your score by 10")
+    book_tip = page.index("Book: Clear to lower your score by 2")
     assert cup_tip < book_tip
 
 
@@ -145,7 +145,7 @@ def test_result_without_saved_tips(client, db):
     """Older scans without saved tips don't show the tips section."""
     page = client.get(f"/result/{add_done_scan(db)}").text
     assert "Lived-in" in page
-    assert "Cleanup tips" not in page
+    assert "Tips for Cleanup" not in page
 
 
 def test_failed_result_shows_error_without_reloading(client, db):

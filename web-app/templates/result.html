@@ -76,7 +76,7 @@
     <p><a href="{{ url_for('capture') }}">Try again</a></p>
 {% else %}
     <p>Your scan is still being processed. Please wait.</p>
-    <img src="{{ result.image }}" alt="Uploaded image" />
+    <img src="{{ result.image }}" alt="Uploaded image" id="result-img" />
     <script>
         setTimeout(function() {
             window.location.reload();

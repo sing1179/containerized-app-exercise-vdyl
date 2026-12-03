@@ -47,10 +47,13 @@ def register_upload(app, db):
 
     @app.route("/scans/delete/<scan_id>", methods=["POST"])
     def delete_scan(scan_id):
+        if "user" not in session:
+            return redirect(url_for("login"))
         try:
             scan_id = ObjectId(scan_id)
         except InvalidId:
             return "Invalid scan ID.", 400
 
-        db.scans.delete_one({"_id": scan_id})
+        # only the scan's owner can delete it
+        db.scans.delete_one({"_id": scan_id, "user": session["user"]})
         return redirect(url_for("history"))

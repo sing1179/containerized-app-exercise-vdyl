@@ -116,6 +116,11 @@ h1 {
     object-fit: cover;
 }
 
+#video, #canvas {
+    max-width: 100%;
+    height: auto;
+}
+
 #take-photo, #choose-file {
     accent-color: #B9C8B1;
     margin-bottom: 15px;

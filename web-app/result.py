@@ -3,7 +3,7 @@
 import base64
 
 from bson.objectid import ObjectId
-from flask import render_template
+from flask import render_template, session
 
 
 def register_result(app, db):
@@ -15,6 +15,8 @@ def register_result(app, db):
             return "Invalid upload ID", 400
         scan = db.scans.find_one({"_id": ObjectId(upload_id)})
         if not scan:
+            return "Scan not found", 404
+        if not scan.get("shared") and scan.get("user") != session.get("user"):
             return "Scan not found", 404
         image = "data:image/png;base64," + base64.b64encode(scan["image"]).decode()
         if scan["status"] == "done":
